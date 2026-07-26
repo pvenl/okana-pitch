@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Okana - Your Autonomous Health Advocate</title>
+    <style>
+        /* CSS Reset & Base Styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            /* Violet-to-pink gradient matching the web app UI */
+            background: linear-gradient(135deg, #a78bfa 0%, #c084fc 50%, #e879f9 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: #ffffff;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Modern iOS/visionOS Frosted Glass Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            /* Inner highlight for true 3D glass edge */
+            border-top: 1px solid rgba(255, 255, 255, 0.6);
+            border-left: 1px solid rgba(255, 255, 255, 0.4);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            /* Layered shadows for depth */
+            box-shadow: 
+                0 20px 40px rgba(31, 38, 135, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            padding: 3rem;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 30px 60px rgba(31, 38, 135, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .glass-button {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.8);
+            border-left: 1px solid rgba(255, 255, 255, 0.5);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            color: #ffffff;
+            font-weight: 700;
+            padding: 1rem 2rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-button::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-20deg);
+            transition: all 0.7s ease;
+        }
+
+        .glass-button:hover::after {
+            left: 150%;
+        }
+
+        .glass-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 2rem 6rem 2rem;
+        }
+
+        nav {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            padding-bottom: 2rem;
+        }
+
+        /* Massive SVG Logo - Modified fill color in URI to Deep Violet */
+        .logo-img {
+            height: 280px; /* 2x bigger */
+            width: auto;
+            margin-left: -70px; /* Offset to align visually due to internal SVG padding */
+            margin-top: -40px;
+            margin-bottom: -40px;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.1));
+            transition: transform 0.5s ease;
+        }
+
+        .logo-img:hover {
+            transform: scale(1.02) rotate(-1deg);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 5rem;
+            align-items: center;
+            margin-bottom: 8rem;
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            line-height: 1.05;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .hero p {
+            font-size: 1.35rem;
+            margin-bottom: 3rem;
+            opacity: 0.95;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .hero-visual {
+            position: relative;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .mockup-step {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            text-align: left;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            opacity: 0.4;
+            transform: scale(0.95) translateX(0);
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: center left;
+        }
+
+        /* Interactive active states driven by JS */
+        .mockup-step.active {
+            opacity: 1;
+            transform: scale(1.05) translateX(15px);
+            background: rgba(255, 255, 255, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+        }
+
+        .mockup-step.success-pulse {
+            background: rgba(255, 255, 255, 0.95);
+            color: #4c1d95; /* Deep Violet */
+            border: none;
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.6);
+            transform: scale(1.08) translateX(15px);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .reveal-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Video Section Styling */
+        .video-section {
+            margin-bottom: 8rem;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .cinematic-video {
+            width: 100%;
+            max-width: 1000px;
+            border-radius: 24px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            /* Ensures it fills the frame elegantly without black bars */
+            object-fit: cover; 
+            /* True frameless hack: prevents clicking, pausing, or right-clicking */
+            pointer-events: none; 
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 8rem;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .stat-number {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            line-height: 1;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .features {
+            text-align: center;
+            padding: 5rem 3rem;
+        }
+
+        .features h2 {
+            font-size: 3.5rem;
+            margin-bottom: 4rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .feature-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4rem;
+            text-align: left;
+        }
+
+        .step-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 3rem;
+            }
+            .hero h1 { font-size: 3.5rem; }
+            .logo-img { height: 200px; margin-left: -40px; margin-top: -20px; }
+            .feature-steps { grid-template-columns: 1fr; }
+            .mockup-step { transform-origin: center center; }
+            .mockup-step.active { transform: scale(1.05) translateX(0); }
+            .mockup-step.success-pulse { transform: scale(1.08) translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- Top Navigation -->
+        <nav>
+            <!-- Okana Logo Styled with previous overlapping SVG graphic -->
+            <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20version%3D%221.1%22%20width%3D%221024%22%20height%3D%22768%22%20viewBox%3D%220%200%201024%20768%22%20xml%3Aspace%3D%22preserve%22%3E%0A%3Cdesc%3ECreated%20with%20Fabric.js%206.7.1%3C%2Fdesc%3E%0A%3Cdefs%3E%0A%3C%2Fdefs%3E%0A%0A%3Cg%20transform%3D%22matrix(3.0623%200%200%203.0623%20512%20384)%22%20id%3D%22glyphGroup_textPair_1784992008047_0.48468534866183943%22%3E%0A%3Cg%20style%3D%22%22%3E%0A%09%09%3Cg%20transform%3D%22matrix(1%200%200%201%20-84.1679%200)%22%3E%0A%3Cg%20style%3D%22%22%3E%0A%09%09%3Cg%20transform%3D%22matrix(1%200%200%201%200%200)%22%3E%0A%3Cpath%20style%3D%22stroke%3A%20none%3B%20stroke-width%3A%201%3B%20stroke-dasharray%3A%20none%3B%20stroke-linecap%3A%20butt%3B%20stroke-dashoffset%3A%200%3B%20stroke-linejoin%3A%20miter%3B%20stroke-miterlimit%3A%204%3B%20fill%3A%20rgb(238%2C164%2C124)%3B%20fill-rule%3A%20nonzero%3B%20opacity%3A%201%3B%22%20transform%3D%22%20translate(-99.676%2C%20-95.9956)%22%20d%3D%22M%2082.144%2084.7996%20C%2082.144%2087.5356%2083.008%2090.1276%2084.808%2092.4316%20C%2086.536%2094.7356%2088.912%2096.5356%2091.864%2097.8316%20L%2094.744%2091.9996%20C%2093.16%2091.2796%2091.864%2090.2716%2090.856%2088.9036%20C%2089.848%2087.6076%2089.344%2086.2396%2089.344%2084.7996%20C%2089.344%2083.3596%2089.704%2082.0636%2090.424%2080.9836%20C%2091.144%2079.9036%2092.008%2079.0396%2093.16%2078.3196%20C%2094.24%2077.5996%2095.464%2077.0956%2096.832%2076.7356%20C%2098.2%2076.4476%2099.568%2076.2316%20100.864%2076.2316%20C%20103.168%2076.2316%20105.4%2076.7356%20107.488%2077.6716%20C%20109.504%2078.6796%20111.304%2079.9756%20112.888%2081.7036%20C%20114.472%2083.4316%20115.696%2085.5196%20116.56%2087.9676%20C%20117.424%2090.4156%20117.928%2093.1516%20117.928%2096.1036%20C%20117.928%2099.0556%20117.424%20101.7196%20116.56%20104.0956%20C%20115.696%20106.5436%20114.4%20108.5596%20112.816%20110.2876%20C%20111.232%20112.0156%20109.288%20113.3836%20107.056%20114.3196%20C%20104.824%20115.2556%20102.376%20115.6876%2099.712%20115.6876%20C%2096.976%20115.6876%2094.456%20115.2556%2092.224%20114.3196%20C%2089.992%20113.4556%2088.048%20112.1596%2086.464%20110.4316%20C%2084.88%20108.7036%2083.584%20106.6876%2082.72%20104.2396%20C%2081.856%20101.7916%2081.424%2099.1276%2081.424%2096.1036%20C%2081.424%2095.2396%2081.424%2094.4476%2081.568%2093.5836%20C%2081.64%2092.7196%2081.784%2091.9276%2081.928%2091.1356%20L%2074.944%2089.8396%20C%2074.512%2091.9276%2074.296%2094.0156%2074.296%2096.1036%20C%2074.296%2099.9196%2074.872%20103.4476%2076.168%20106.6156%20C%2077.392%20109.7836%2079.12%20112.5196%2081.352%20114.8236%20C%2083.584%20117.1276%2086.248%20118.9276%2089.416%20120.2236%20C%2092.512%20121.5196%2095.968%20122.1676%2099.712%20122.1676%20C%20103.384%20122.1676%20106.768%20121.5196%20109.936%20120.2236%20C%20113.032%20118.9276%20115.696%20117.1276%20117.928%20114.8236%20C%20120.16%20112.5196%20121.888%20109.7836%20123.184%20106.6156%20C%20124.408%20103.4476%20125.056%2099.9196%20125.056%2096.1036%20C%20125.056%2092.3596%20124.408%2088.8316%20123.184%2085.5916%20C%20121.96%2082.4236%20120.304%2079.6156%20118.144%2077.3116%20C%20115.984%2075.0076%20113.392%2073.1356%20110.44%2071.8396%20C%20107.488%2070.5436%20104.32%2069.8236%20100.864%2069.8236%20C%2098.92%2069.8236%2096.832%2070.1116%2094.672%2070.6876%20C%2092.512%2071.2636%2090.496%2072.1276%2088.624%2073.2796%20C%2086.752%2074.5036%2085.168%2076.0876%2083.944%2077.9596%20C%2082.72%2079.8316%2082.144%2082.1356%2082.144%2084.7996%20Z%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%09%09%3Cg%20transform%3D%22matrix(1%200%200%201%20-36.0002%200.0003)%22%3E%0A%3Cg%20style%3D%22%22%3E%0A%09%09%3Cg%20transform%3D%22matrix(1%200%200%201%200%200)%22%3E%0A%3Cpath%20style%3D%22stroke%3A%20none%3B%20stroke-width%3A%201%3B%20stroke-dasharray%3A%20none%3B%20stroke-linecap%3A%20butt%3B%20stroke-dashoffset%3A%200%3B%20stroke-linejoin%3A%20miter%3B%20stroke-miterlimit%3A%204%3B%20fill%3A%20rgb(238%2C164%2C124)%3B%20fill-rule%3A%20nonzero%3B%20opacity%3A%201%3B%22%20transform%3D%22%20translate(-101.728%2C%20-95.9956)%22%20d%3D%22M%2091.972%20100.7116%20L%2091.972%2070.9756%20L%2084.844%2070.9756%20L%2084.844%20121.0156%20L%2091.972%20121.0156%20L%2091.972%20107.3356%20C%2094.204%20106.9036%2096.22%20106.3996%2097.948%20105.7516%20L%20110.188%20121.0156%20L%20118.612%20121.0156%20L%20103.996%20102.8716%20C%20106.876%20101.0716%20109.252%2098.7676%20111.124%2095.8876%20C%20112.996%2093.0076%20114.436%2089.4796%20115.372%2085.3036%20L%20108.1%2085.3036%20C%20106.876%2089.8396%20104.932%2093.2956%20102.34%2095.6716%20C%2099.748%2098.1196%2096.292%2099.7756%2091.972%20100.7116%20Z%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%09%09%3Cg%20transform%3D%22matrix(1%200%200%201%2023.0757%206.9846)%22%3E%0A%3Cg%20style%3D%22%22%3E%0A%09%09%3Cg%20transform%3D%22matrix(1%200%200%201%200%200)%22%3E%0A%3Cpath%20style%3D%22stroke%3A%20none%3B%20stroke-width%3A%201%3B%20stroke-dasharray%3A%20none%3B%20stroke-linecap%3A%20butt%3B%20stroke-dashoffset%3A%200%3B%20stroke-linejoin%3A%20miter%3B%20stroke-miterlimit%3A%204%3B%20fill%3A%20rgb(238%2C164%2C124)%3B%20fill-rule%3A%20nonzero%3B%20opacity%3A%201%3B%22%20transform%3D%22%20translate(-99.82%2C%20-103.0516)%22%20d%3D%22M%2078.148%20122.0236%20C%2080.74%20122.0236%2083.044%20121.5916%2085.132%20120.5836%20C%2087.22%20119.6476%2089.164%20118.3516%2091.036%20116.6956%20L%2091.036%20121.0156%20L%2097.588%20121.0156%20L%2097.588%20108.9916%20C%2099.172%20106.6876%20100.54%20104.2396%20101.836%20101.7196%20C%20103.132%2099.2716%20104.284%2096.6796%20105.364%2094.0876%20C%20106.588%2096.2476%20107.74%2098.5516%20108.748%20100.8556%20C%20108.172%20101.7916%20107.668%20102.7996%20107.164%20103.8796%20C%20106.588%20104.9596%20106.156%20106.0396%20105.724%20107.1916%20C%20105.292%20108.3436%20105.004%20109.4956%20104.716%20110.6476%20C%20104.428%20111.7996%20104.356%20112.9516%20104.356%20114.0316%20C%20104.356%20116.3356%20105.004%20118.2796%20106.3%20119.7196%20C%20107.596%20121.2316%20109.468%20121.9516%20111.916%20121.9516%20C%20114.364%20121.9516%20116.236%20121.2316%20117.46%20119.7196%20C%20118.684%20118.2796%20119.332%20116.3356%20119.332%20114.0316%20C%20119.332%20112.0156%20118.972%20109.8556%20118.324%20107.6236%20C%20117.604%20105.3916%20116.884%20103.3036%20116.092%20101.2876%20C%20116.74%20100.3516%20117.604%2099.2716%20118.612%2097.9756%20C%20119.62%2096.7516%20120.772%2095.5996%20121.996%2094.5196%20C%20123.148%2093.3676%20124.444%2092.4316%20125.74%2091.6396%20C%20127.036%2090.8476%20128.332%2090.4876%20129.628%2090.4876%20C%20130.852%2090.4876%20131.644%2090.7036%20132.004%2091.2796%20C%20132.292%2091.8556%20132.508%2092.7196%20132.508%2093.8716%20C%20132.508%2095.3836%20132.364%2096.8956%20132.076%2098.4076%20C%20131.788%2099.9196%20131.5%20101.4316%20131.14%20102.9436%20C%20130.996%20103.6636%20130.852%20104.4556%20130.708%20105.2476%20C%20130.564%20105.9676%20130.42%20106.7596%20130.348%20107.4796%20C%20130.06%20108.9196%20129.916%20110.5036%20129.916%20112.1596%20C%20129.916%20115.1836%20130.708%20117.5596%20132.292%20119.3596%20C%20133.876%20121.0876%20136.252%20122.0236%20139.492%20122.0236%20L%20139.852%20122.0236%20L%20139.852%20115.5436%20L%20139.708%20115.5436%20C%20138.34%20115.5436%20137.476%20115.2556%20137.044%20114.8236%20C%20136.612%20114.3196%20136.396%20113.4556%20136.396%20112.2316%20C%20136.396%20110.6476%20136.54%20109.0636%20136.828%20107.5516%20C%20137.116%20106.0396%20137.404%20104.5276%20137.764%20103.0156%20C%20137.908%20102.2236%20138.124%20101.5036%20138.268%20100.7836%20C%20138.412%20100.0636%20138.556%2099.2716%20138.628%2098.4796%20C%20138.916%2096.8956%20139.06%2095.3836%20139.06%2093.8716%20C%20139.06%2090.8476%20138.268%2088.3996%20136.684%2086.6716%20C%20135.1%2084.9436%20132.724%2084.0796%20129.556%2084.0796%20C%20127.972%2084.0796%20126.316%2084.3676%20124.732%2085.0876%20C%20123.148%2085.7356%20121.636%2086.5996%20120.196%2087.6076%20C%20118.756%2088.6156%20117.46%2089.6956%20116.236%2090.9916%20C%20115.012%2092.2156%20113.932%2093.4396%20112.924%2094.5916%20C%20112.78%2094.1596%20112.348%2093.3676%20111.772%2092.3596%20C%20111.196%2091.2796%20110.62%2090.1996%20110.044%2089.0476%20C%20109.468%2087.8956%20108.892%2086.8876%20108.388%2086.0236%20C%20107.884%2085.1596%20107.524%2084.6556%20107.38%2084.5836%20L%20107.308%2084.5836%20L%20101.692%2085.1596%20L%20101.548%2085.3756%20C%20100.828%2087.5356%20100.036%2089.6236%2099.244%2091.6396%20C%2098.452%2093.6556%2097.588%2095.6716%2096.58%2097.6876%20C%2096.004%2095.7436%2095.212%2093.9436%2094.204%2092.2876%20C%2093.196%2090.6316%2092.044%2089.1916%2090.604%2087.9676%20C%2089.236%2086.7436%2087.652%2085.8076%2085.852%2085.0876%20C%2084.052%2084.3676%2082.108%2084.0796%2079.948%2084.0796%20C%2077.068%2084.0796%2074.332%2084.5836%2071.884%2085.5916%20C%2069.436%2086.5996%2067.348%2087.9676%2065.548%2089.7676%20C%2063.748%2091.4956%2062.308%2093.5836%2061.3%2096.0316%20C%2060.292%2098.4796%2059.788%20101.0716%2059.788%20103.9516%20C%2059.788%20106.5436%2060.292%20108.9196%2061.156%20111.1516%20C%2062.02%20113.3836%2063.316%20115.3276%2064.9%20116.9116%20C%2066.484%20118.4956%2068.428%20119.7916%2070.66%20120.7276%20C%2072.964%20121.5916%2075.412%20122.0236%2078.148%20122.0236%20Z%20M%2066.34%20103.9516%20C%2066.34%20101.9356%2066.7%20100.1356%2067.348%2098.5516%20C%2068.068%2096.8956%2069.004%2095.4556%2070.156%2094.3036%20C%2071.38%2093.0796%2072.82%2092.1436%2074.476%2091.4956%20C%2076.204%2090.7756%2078.004%2090.4876%2079.948%2090.4876%20C%2081.964%2090.4876%2083.62%2090.9196%2084.988%2091.8556%20C%2086.428%2092.7196%2087.58%2093.9436%2088.444%2095.3836%20C%2089.308%2096.8236%2089.956%2098.4076%2090.388%20100.1356%20C%2090.82%20101.8636%2090.964%20103.5916%2090.964%20105.3196%20L%2090.964%20106.8316%20C%2090.244%20107.8396%2089.38%20108.9196%2088.516%20109.9276%20C%2087.652%20110.9356%2086.644%20111.8716%2085.564%20112.7356%20C%2084.556%20113.5996%2083.404%20114.2476%2082.18%20114.7516%20C%2080.956%20115.2556%2079.66%20115.5436%2078.22%20115.5436%20C%2074.62%20115.5436%2071.74%20114.4636%2069.58%20112.3756%20C%2067.42%20110.2876%2066.34%20107.4796%2066.34%20103.9516%20Z%20M%20110.764%20114.1036%20C%20110.764%20113.2396%20110.908%20112.3756%20111.124%20111.5836%20C%20111.34%20110.7916%20111.628%20109.9996%20111.916%20109.2076%20C%20112.204%20109.9996%20112.42%20110.7916%20112.564%20111.6556%20C%20112.708%20112.4476%20112.78%20113.2396%20112.78%20114.1036%20L%20112.78%20114.7516%20C%20112.78%20114.9676%20112.78%20115.1116%20112.708%20115.1836%20C%20112.636%20115.3996%20112.348%20115.5436%20111.844%20115.5436%20C%20111.34%20115.5436%20111.052%20115.3996%20110.908%20115.1836%20C%20110.836%20114.9676%20110.764%20114.6076%20110.764%20114.1036%20Z%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%09%09%3Cg%20transform%3D%22matrix(1%200%200%201%2088.3439%207.1282)%22%3E%0A%3Cg%20style%3D%22%22%3E%0A%09%09%3Cg%20transform%3D%22matrix(1%200%200%201%200%200)%22%3E%0A%3Cpath%20style%3D%22stroke%3A%20none%3B%20stroke-width%3A%201%3B%20stroke-dasharray%3A%20none%3B%20stroke-linecap%3A%20butt%3B%20stroke-dashoffset%3A%200%3B%20stroke-linejoin%3A%20miter%3B%20stroke-miterlimit%3A%204%3B%20fill%3A%20rgb(238%2C164%2C124)%3B%20fill-rule%3A%20nonzero%3B%20opacity%3A%201%3B%22%20transform%3D%22%20translate(-99.064%2C%20-103.1236)%22%20d%3D%22M%2097.444%20121.9516%20C%20100.756%20121.9516%20103.78%20121.3756%20106.516%20120.0796%20C%20109.18%20118.7836%20111.412%20116.9836%20113.14%20114.6076%20L%20113.14%20121.0156%20L%20120.268%20121.0156%20L%20120.268%2085.2316%20L%20113.14%2085.2316%20L%20113.14%2091.7836%20C%20111.412%2089.4796%20109.18%2087.6076%20106.516%2086.3116%20C%20103.78%2085.0156%20100.756%2084.2956%2097.444%2084.2956%20C%2094.564%2084.2956%2091.972%2084.7996%2089.596%2085.7356%20C%2087.148%2086.6716%2085.132%2087.9676%2083.404%2089.6236%20C%2081.676%2091.3516%2080.308%2093.3676%2079.3%2095.6716%20C%2078.292%2097.9756%2077.86%20100.4956%2077.86%20103.2316%20C%2077.86%20105.9676%2078.292%20108.4876%2079.3%20110.7916%20C%2080.236%20113.0956%2081.604%20115.1116%2083.332%20116.7676%20C%2085.06%20118.4236%2087.076%20119.7196%2089.524%20120.5836%20C%2091.9%20121.5196%2094.564%20121.9516%2097.444%20121.9516%20Z%20M%2098.884%20115.5436%20C%2096.796%20115.5436%2094.924%20115.2556%2093.196%20114.6796%20C%2091.468%20114.1036%2090.028%20113.3116%2088.804%20112.2316%20C%2087.58%20111.1516%2086.644%20109.8556%2085.996%20108.3436%20C%2085.276%20106.8316%2084.988%20105.1036%2084.988%20103.2316%20C%2084.988%20101.3596%2085.276%2099.7036%2085.996%2098.1916%20C%2086.644%2096.6796%2087.58%2095.3836%2088.804%2094.2316%20C%2090.028%2093.1516%2091.468%2092.2876%2093.196%2091.7116%20C%2094.924%2091.1356%2096.796%2090.7756%2098.884%2090.7756%20C%20100.972%2090.7756%20102.916%2091.1356%20104.644%2091.7116%20C%20106.372%2092.2876%20107.812%2093.1516%20109.108%2094.2316%20C%20110.404%2095.3116%20111.34%2096.6076%20112.06%2098.1196%20C%20112.78%2099.7036%20113.14%20101.3596%20113.14%20103.2316%20C%20113.14%20105.1036%20112.78%20106.7596%20112.06%20108.2716%20C%20111.34%20109.7836%20110.404%20111.0796%20109.18%20112.1596%20C%20107.884%20113.2396%20106.372%20114.1036%20104.644%20114.6796%20C%20102.916%20115.2556%20100.972%20115.5436%2098.884%20115.5436%20Z%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3Cg%20transform%3D%22matrix(3.0623%200%200%203.0623%20512%20384)%22%20style%3D%22%22%20id%3D%22iText_textPair_1784992008047_0.48468534866183943%22%3E%0A%09%09%3Ctext%20xml%3Aspace%3D%22preserve%22%20font-family%3D%22Brandmark-Freestyle-Sans%22%20font-size%3D%2272%22%20font-style%3D%22normal%22%20font-weight%3D%22600%22%20style%3D%22stroke%3A%20none%3B%20stroke-width%3A%201%3B%20stroke-dasharray%3A%20none%3B%20stroke-linecap%3A%20butt%3B%20stroke-dashoffset%3A%200%3B%20stroke-linejoin%3A%20miter%3B%20stroke-miterlimit%3A%204%3B%20fill%3A%20rgb(255%2C255%2C255)%3B%20fill-opacity%3A%200%3B%20fill-rule%3A%20nonzero%3B%20opacity%3A%201%3B%20text-decoration-thickness%3A%2020.4155%25%3B%20white-space%3A%20pre%3B%22%3E%3Ctspan%20x%3D%22-112.212%22%20y%3D%2222.6181%22%3EOk%EE%94%B6a%3C%2Ftspan%3E%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E" alt="Okana Logo" class="logo-img">
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero reveal-on-scroll">
+            <div class="hero-content">
+                <h1>Cut straight through the queues.</h1>
+                <p>No more waiting on jammed phone lines. No more "spoons" spent. Okana is your autonomous health advocate that handles the 8:00 AM scramble while you rest.</p>
+                <a href="https://okana-sigma.vercel.app/" target="_blank" class="glass-button">Try the Live App</a>
+            </div>
+            
+            <!-- Dynamic Cycling App Visual -->
+            <div class="hero-visual glass-card" id="mockup-container">
+                <div class="mockup-step step-1">
+                    <span style="font-size: 0.875rem; opacity: 0.8; font-weight: 700;">9:00 PM</span>
+                    <p style="font-weight: 600; font-size: 1.125rem;">Voice symptom log recorded</p>
+                </div>
+                <div class="mockup-step step-2">
+                    <span style="font-size: 0.875rem; opacity: 0.8; font-weight: 700;">8:00 AM</span>
+                    <p style="font-weight: 600; font-size: 1.125rem;">AI agent calls GP Reception</p>
+                </div>
+                <div class="mockup-step step-3">
+                    <span style="font-size: 0.875rem; font-weight: 800;">10:30 AM</span>
+                    <p style="font-weight: 800; font-size: 1.25rem; letter-spacing: -0.5px;">Appointment Confirmed</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cinematic Pitch Video Section -->
+        <section class="video-section reveal-on-scroll">
+            <!-- Native HTML5 Video Player: Flawless, Frameless, and fully under your control -->
+            <video class="cinematic-video" autoplay muted loop playsinline>
+                <!-- Make sure your video is named demo.mp4 and is in the same folder -->
+                <source src="demo.mp4" type="video/mp4">
+            </video>
+        </section>
+
+        <!-- The Problem Data -->
+        <section class="stats-grid reveal-on-scroll">
+            <div class="glass-card stat-card">
+                <div class="stat-number">1M+</div>
+                <p style="font-weight: 500;">Phone calls are made to UK GP practices every single working day.</p>
+            </div>
+            <div class="glass-card stat-card">
+                <div class="stat-number">8:00 AM</div>
+                <p style="font-weight: 500;">The daily scramble that forces patients to fight for care when they are sickest.</p>
+            </div>
+            <div class="glass-card stat-card">
+                <div class="stat-number">0</div>
+                <p style="font-weight: 500;">Minutes you will spend on hold once Okana takes over your triage comms.</p>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="features glass-card reveal-on-scroll">
+            <h2>You'll always be heard.</h2>
+            <div class="feature-steps">
+                <div>
+                    <div class="step-title">1. Record Anytime</div>
+                    <p>Log your symptoms exactly when they peak, even if it's the middle of the night. You don't have to stumble over your words or fight exhaustion.</p>
+                </div>
+                <div>
+                    <div class="step-title">2. Autonomous Proxy</div>
+                    <p>At 8:00 AM sharp, Okana acts as your voice. It translates your symptoms into a structured clinical summary and communicates directly with the clinic.</p>
+                </div>
+                <div>
+                    <div class="step-title">3. Care Secured</div>
+                    <p>Wake up to a soothing notification: "Your appointment is confirmed." You keep your energy; Okana handles the bureaucracy.</p>
+                </div>
+            </div>
+        </section>
+        
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // 1. Scroll Reveal Logic
+            const revealElements = document.querySelectorAll('.reveal-on-scroll');
+            
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            revealElements.forEach(el => revealObserver.observe(el));
+            
+            // Trigger first element immediately so hero is visible on load
+            if(revealElements.length > 0) revealElements[0].classList.add('visible');
+
+
+            // 2. Carousel Cycling Logic for the Mockup Steps
+            const steps = document.querySelectorAll('.mockup-step');
+            let cycleInterval;
+            
+            const resetSteps = () => {
+                steps.forEach(s => {
+                    s.classList.remove('active', 'success-pulse');
+                });
+            };
+
+            const runCycle = () => {
+                let current = 0;
+                
+                const playNext = () => {
+                    resetSteps();
+                    
+                    if (current < steps.length) {
+                        // Standard active state for step 1 and 2
+                        if (current < steps.length - 1) {
+                            steps[current].classList.add('active');
+                        } 
+                        // High-contrast success state for the final step
+                        else {
+                            steps[current].classList.add('success-pulse');
+                        }
+                        
+                        current++;
+                        cycleInterval = setTimeout(playNext, 1800); // Wait 1.8s per step
+                    } else {
+                        // Restart cycle after a brief pause
+                        current = 0;
+                        cycleInterval = setTimeout(playNext, 800);
+                    }
+                };
+                
+                playNext();
+            };
+
+            const carouselObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        // Start the cycle when the container comes into view
+                        if (!cycleInterval) runCycle();
+                    } else {
+                        // Pause the cycle when out of view to save resources
+                        clearTimeout(cycleInterval);
+                        cycleInterval = null;
+                        resetSteps();
+                    }
+                });
+            }, { threshold: 0.4 });
+
+            carouselObserver.observe(document.getElementById('mockup-container'));
+        });
+    </script>
+</body>
+</html>
